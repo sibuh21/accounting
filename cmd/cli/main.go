@@ -258,13 +258,13 @@ func (cli *AccountingCLI) recordSales() {
 	var debitAccount string
 	switch paymentMethod {
 	case "cash":
-		debitAccount = "Cash"
+		debitAccount = "1000" // Cash account code
 	case "credit", "receivable":
-		debitAccount = "Accounts Receivable"
+		debitAccount = "1100" // Accounts Receivable code
 	case "check":
-		debitAccount = "Cash"
+		debitAccount = "1000" // Cash account code
 	default:
-		debitAccount = "Cash"
+		debitAccount = "1000" // Default to Cash
 	}
 
 	entry.Lines = append(entry.Lines, domain.EntryLine{
@@ -274,7 +274,7 @@ func (cli *AccountingCLI) recordSales() {
 	})
 
 	entry.Lines = append(entry.Lines, domain.EntryLine{
-		AccountName: "Sales Revenue",
+		AccountName: "4000", // Use account code instead of name
 		Credit:      amount,
 		Description: "Sales revenue",
 	})
@@ -336,11 +336,11 @@ func (cli *AccountingCLI) recordExpense() {
 	var creditAccount string
 	switch paymentMethod {
 	case "cash", "check":
-		creditAccount = "Cash"
+		creditAccount = "1000" // Cash account code
 	case "credit", "payable":
-		creditAccount = "Accounts Payable"
+		creditAccount = "2000" // Accounts Payable code
 	default:
-		creditAccount = "Cash"
+		creditAccount = "1000" // Default to Cash
 	}
 
 	entry.Lines = append(entry.Lines, domain.EntryLine{
@@ -389,7 +389,7 @@ func (cli *AccountingCLI) recordPurchaseInventory() {
 	entry.Reference = fmt.Sprintf("INV-%d", time.Now().Unix())
 
 	entry.Lines = append(entry.Lines, domain.EntryLine{
-		AccountName: "Inventory",
+		AccountName: "1200", // Inventory account code
 		Debit:       amount,
 		Description: fmt.Sprintf("Purchased: %s", desc),
 	})
@@ -398,11 +398,11 @@ func (cli *AccountingCLI) recordPurchaseInventory() {
 	var creditAccount string
 	switch paymentMethod {
 	case "cash", "check":
-		creditAccount = "Cash"
+		creditAccount = "1000" // Cash account code
 	case "credit", "payable":
-		creditAccount = "Accounts Payable"
+		creditAccount = "2000" // Accounts Payable code
 	default:
-		creditAccount = "Cash"
+		creditAccount = "1000" // Default to Cash
 	}
 
 	entry.Lines = append(entry.Lines, domain.EntryLine{
@@ -447,13 +447,13 @@ func (cli *AccountingCLI) recordOwnerDraw() {
 	entry.Reference = fmt.Sprintf("DRAW-%d", time.Now().Unix())
 
 	entry.Lines = append(entry.Lines, domain.EntryLine{
-		AccountName: "Owner's Draw",
+		AccountName: "3200", // Owner's Draw account code
 		Debit:       amount,
 		Description: purpose,
 	})
 
 	entry.Lines = append(entry.Lines, domain.EntryLine{
-		AccountName: "Cash",
+		AccountName: "1000", // Cash account code
 		Credit:      amount,
 		Description: "Cash withdrawal",
 	})
