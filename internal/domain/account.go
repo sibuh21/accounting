@@ -27,6 +27,9 @@ type Account struct {
 	Type          AccountType   `json:"type"`
 	NormalBalance NormalBalance `json:"normal_balance"`
 	Balance       float64       `json:"balance"`
+	ParentID      *string       `json:"parent_id,omitempty"`      // For account hierarchy
+	IsActive      bool          `json:"is_active"`                // For soft deletion
+	Description   string        `json:"description,omitempty"`    // Additional account details
 	CreatedAt     time.Time     `json:"created_at"`
 	UpdatedAt     time.Time     `json:"updated_at"`
 }
@@ -44,6 +47,7 @@ func NewAccount(code, name string, accountType AccountType) *Account {
 		Type:          accountType,
 		NormalBalance: normalBalance,
 		Balance:       0,
+		IsActive:      true,
 		CreatedAt:     time.Now(),
 		UpdatedAt:     time.Now(),
 	}
@@ -72,7 +76,9 @@ func (a *Account) Credit(amount float64) {
 }
 
 type CreateAccountRequest struct {
-	Code string      `json:"code"`
-	Name string      `json:"name"`
-	Type AccountType `json:"type"`
+	Code        string      `json:"code" validate:"required,max=20"`
+	Name        string      `json:"name" validate:"required,max=100"`
+	Type        AccountType `json:"type" validate:"required"`
+	ParentID    *string     `json:"parent_id,omitempty"`
+	Description string      `json:"description,omitempty" validate:"max=500"`
 }

@@ -1,0 +1,887 @@
+basePath: /
+definitions:
+  AccountResponse:
+    properties:
+      balance:
+        example: 100000
+        type: integer
+      code:
+        example: "1000"
+        type: string
+      created_at:
+        example: "2023-01-01T00:00:00Z"
+        type: string
+      id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      name:
+        example: Cash
+        type: string
+      normal_balance:
+        example: debit
+        type: string
+      type:
+        example: Asset
+        type: string
+      updated_at:
+        example: "2023-01-01T00:00:00Z"
+        type: string
+    type: object
+  BalanceSheetAccount:
+    properties:
+      account_code:
+        example: "1000"
+        type: string
+      account_name:
+        example: Cash
+        type: string
+      balance:
+        example: 10000
+        type: number
+    type: object
+  BalanceSheetResponse:
+    properties:
+      as_of_date:
+        example: "2023-01-31T23:59:59Z"
+        type: string
+      assets:
+        items:
+          $ref: '#/definitions/BalanceSheetAccount'
+        type: array
+      difference:
+        example: 0
+        type: number
+      equity:
+        items:
+          $ref: '#/definitions/BalanceSheetAccount'
+        type: array
+      generated_at:
+        example: "2023-02-01T00:00:00Z"
+        type: string
+      is_balanced:
+        example: true
+        type: boolean
+      liabilities:
+        items:
+          $ref: '#/definitions/BalanceSheetAccount'
+        type: array
+      report_type:
+        example: balance_sheet
+        type: string
+      summary:
+        $ref: '#/definitions/BalanceSheetSummary'
+      total_assets:
+        example: 75000
+        type: number
+      total_equity:
+        example: 50000
+        type: number
+      total_liabilities:
+        example: 25000
+        type: number
+    type: object
+  BalanceSheetSummary:
+    properties:
+      asset_count:
+        example: 5
+        type: integer
+      debt_to_equity:
+        example: 0.5
+        type: number
+      equity_count:
+        example: 2
+        type: integer
+      equity_ratio:
+        example: 66.67
+        type: number
+      liability_count:
+        example: 3
+        type: integer
+    type: object
+  CreateAccountRequest:
+    properties:
+      code:
+        example: "1000"
+        maxLength: 20
+        type: string
+      description:
+        example: Main cash account
+        maxLength: 500
+        type: string
+      name:
+        example: Cash
+        maxLength: 100
+        type: string
+      parent_id:
+        example: 550e8400-e29b-41d4-a716-446655440001
+        type: string
+      type:
+        example: Asset
+        type: string
+    required:
+    - code
+    - name
+    - type
+    type: object
+  CreateEntryLineRequest:
+    properties:
+      account_id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      account_name:
+        example: Cash
+        type: string
+      credit:
+        example: 0
+        minimum: 0
+        type: number
+      debit:
+        example: 1000
+        minimum: 0
+        type: number
+      description:
+        example: Cash received
+        maxLength: 200
+        type: string
+      reference:
+        example: REF-001
+        maxLength: 50
+        type: string
+    type: object
+  CreateJournalEntryRequest:
+    properties:
+      date:
+        example: "2023-01-01T00:00:00Z"
+        type: string
+      description:
+        example: Sales transaction
+        maxLength: 500
+        type: string
+      lines:
+        items:
+          $ref: '#/definitions/CreateEntryLineRequest'
+        maxItems: 100
+        minItems: 1
+        type: array
+      reference:
+        example: INV-001
+        maxLength: 50
+        type: string
+    required:
+    - description
+    - lines
+    type: object
+  EntryLineResponse:
+    properties:
+      account_id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      account_name:
+        example: Cash
+        type: string
+      credit:
+        example: 0
+        type: number
+      debit:
+        example: 1000
+        type: number
+      description:
+        example: Cash received
+        type: string
+      id:
+        example: 550e8400-e29b-41d4-a716-446655440003
+        type: string
+      reference:
+        example: REF-001
+        type: string
+    type: object
+  ErrorDetail:
+    properties:
+      code:
+        example: VALIDATION_ERROR
+        type: string
+      details:
+        additionalProperties: true
+        type: object
+      message:
+        example: Validation failed
+        type: string
+    type: object
+  ErrorResponse:
+    properties:
+      error:
+        $ref: '#/definitions/ErrorDetail'
+      trace_id:
+        example: "1234567890"
+        type: string
+    type: object
+  HealthResponse:
+    properties:
+      status:
+        example: healthy
+        type: string
+      timestamp:
+        example: "2023-01-01T00:00:00Z"
+        type: string
+      version:
+        example: 1.0.0
+        type: string
+    type: object
+  IncomeStatementAccount:
+    properties:
+      account_code:
+        example: "4000"
+        type: string
+      account_name:
+        example: Sales Revenue
+        type: string
+      amount:
+        example: 25000
+        type: number
+    type: object
+  IncomeStatementResponse:
+    properties:
+      expenses:
+        items:
+          $ref: '#/definitions/IncomeStatementAccount'
+        type: array
+      generated_at:
+        example: "2023-02-01T00:00:00Z"
+        type: string
+      net_income:
+        example: 10000
+        type: number
+      period_end:
+        example: "2023-01-31T23:59:59Z"
+        type: string
+      period_start:
+        example: "2023-01-01T00:00:00Z"
+        type: string
+      report_type:
+        example: income_statement
+        type: string
+      revenues:
+        items:
+          $ref: '#/definitions/IncomeStatementAccount'
+        type: array
+      summary:
+        $ref: '#/definitions/IncomeStatementSummary'
+      total_expenses:
+        example: 15000
+        type: number
+      total_revenue:
+        example: 25000
+        type: number
+    type: object
+  IncomeStatementSummary:
+    properties:
+      expense_count:
+        example: 5
+        type: integer
+      is_profitable:
+        example: true
+        type: boolean
+      profit_margin:
+        example: 40
+        type: number
+      revenue_count:
+        example: 3
+        type: integer
+    type: object
+  JournalEntryResponse:
+    properties:
+      created_at:
+        example: "2023-01-01T00:00:00Z"
+        type: string
+      created_by:
+        example: user123
+        type: string
+      date:
+        example: "2023-01-01T00:00:00Z"
+        type: string
+      description:
+        example: Sales transaction
+        type: string
+      id:
+        example: 550e8400-e29b-41d4-a716-446655440002
+        type: string
+      lines:
+        items:
+          $ref: '#/definitions/EntryLineResponse'
+        type: array
+      reference:
+        example: INV-001
+        type: string
+      status:
+        example: posted
+        type: string
+      updated_at:
+        example: "2023-01-01T00:00:00Z"
+        type: string
+    type: object
+  ReverseEntryRequest:
+    properties:
+      reason:
+        example: Correction needed
+        maxLength: 500
+        type: string
+    required:
+    - reason
+    type: object
+  SuccessResponse:
+    properties:
+      count:
+        example: 10
+        type: integer
+      data: {}
+      message:
+        example: Operation completed successfully
+        type: string
+      success:
+        example: true
+        type: boolean
+    type: object
+  TrialBalanceAccount:
+    properties:
+      balance:
+        example: 10000
+        type: number
+      code:
+        example: "1000"
+        type: string
+      name:
+        example: Cash
+        type: string
+      type:
+        example: Asset
+        type: string
+    type: object
+  TrialBalanceResponse:
+    properties:
+      accounts:
+        items:
+          $ref: '#/definitions/TrialBalanceAccount'
+        type: array
+      generated_at:
+        example: "2023-01-01T00:00:00Z"
+        type: string
+      is_balanced:
+        example: true
+        type: boolean
+      total_credits:
+        example: 50000
+        type: number
+      total_debits:
+        example: 50000
+        type: number
+    type: object
+  UpdateAccountRequest:
+    properties:
+      description:
+        example: Updated description
+        type: string
+      name:
+        example: Updated Cash Account
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@accounting-api.com
+    name: API Support
+  description: |-
+    A comprehensive double-entry bookkeeping system API
+
+    This API provides endpoints for managing accounts, journal entries, and generating financial reports.
+    It follows double-entry bookkeeping principles and includes features like:
+    - Chart of accounts management
+    - Journal entry posting with validation
+    - Trial balance generation
+    - Income statement and balance sheet reports
+    - Month-end closing procedures
+    - Comprehensive error handling and audit trails
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  title: Accounting API
+  version: 1.0.0
+paths:
+  /health:
+    get:
+      description: Check the health status of the API
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Service is healthy
+          schema:
+            $ref: '#/definitions/HealthResponse'
+      summary: Health check
+      tags:
+      - health
+  /v1/accounts:
+    get:
+      description: Retrieve a list of all accounts in the chart of accounts
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: List of accounts
+          schema:
+            allOf:
+            - $ref: '#/definitions/SuccessResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/AccountResponse'
+                  type: array
+              type: object
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: List all accounts
+      tags:
+      - accounts
+    post:
+      consumes:
+      - application/json
+      description: Create a new account in the chart of accounts
+      parameters:
+      - description: Account creation request
+        in: body
+        name: account
+        required: true
+        schema:
+          $ref: '#/definitions/CreateAccountRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Account created successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/AccountResponse'
+              type: object
+        "400":
+          description: Invalid request body or validation error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "422":
+          description: Business rule violation (e.g., duplicate account code)
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Create a new account
+      tags:
+      - accounts
+  /v1/accounts/{id}:
+    delete:
+      description: Deactivate an account (soft delete)
+      parameters:
+      - description: Account ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Account deactivated successfully
+          schema:
+            $ref: '#/definitions/SuccessResponse'
+        "400":
+          description: Invalid account ID
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Account not found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "422":
+          description: Cannot deactivate account with non-zero balance
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Deactivate account
+      tags:
+      - accounts
+    get:
+      description: Retrieve a specific account by its ID
+      parameters:
+      - description: Account ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Account details
+          schema:
+            allOf:
+            - $ref: '#/definitions/SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/AccountResponse'
+              type: object
+        "400":
+          description: Invalid account ID
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Account not found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Get account by ID
+      tags:
+      - accounts
+    put:
+      consumes:
+      - application/json
+      description: Update an existing account's information
+      parameters:
+      - description: Account ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Account update request
+        in: body
+        name: account
+        required: true
+        schema:
+          $ref: '#/definitions/UpdateAccountRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Account updated successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/AccountResponse'
+              type: object
+        "400":
+          description: Invalid request body or account ID
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Account not found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Update account
+      tags:
+      - accounts
+  /v1/closing:
+    post:
+      description: Perform month-end closing by creating closing entries for revenue
+        and expense accounts
+      parameters:
+      - description: Month-end date (YYYY-MM-DD format)
+        format: date
+        in: query
+        name: month_end
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Month closed successfully
+          schema:
+            $ref: '#/definitions/SuccessResponse'
+        "400":
+          description: Invalid date parameter
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "422":
+          description: Business rule violation (e.g., future period close)
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Close month
+      tags:
+      - closing
+  /v1/entries:
+    get:
+      description: Retrieve a list of journal entries with optional pagination
+      parameters:
+      - description: 'Maximum number of entries to return (default: 50, max: 1000)'
+        in: query
+        maximum: 1000
+        minimum: 1
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: List of journal entries
+          schema:
+            allOf:
+            - $ref: '#/definitions/SuccessResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/JournalEntryResponse'
+                  type: array
+              type: object
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: List journal entries
+      tags:
+      - journal-entries
+    post:
+      consumes:
+      - application/json
+      description: Create and post a new journal entry
+      parameters:
+      - description: Journal entry creation request
+        in: body
+        name: entry
+        required: true
+        schema:
+          $ref: '#/definitions/CreateJournalEntryRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Journal entry posted successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/JournalEntryResponse'
+              type: object
+        "400":
+          description: Invalid request body or validation error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "422":
+          description: Business rule violation (e.g., unbalanced entry)
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Create journal entry
+      tags:
+      - journal-entries
+  /v1/entries/{id}/reverse:
+    post:
+      consumes:
+      - application/json
+      description: Create a reversing entry for the specified journal entry
+      parameters:
+      - description: Journal Entry ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Entry reversal request
+        in: body
+        name: reversal
+        required: true
+        schema:
+          $ref: '#/definitions/ReverseEntryRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Journal entry reversed successfully
+          schema:
+            $ref: '#/definitions/SuccessResponse'
+        "400":
+          description: Invalid request body or entry ID
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Journal entry not found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Reverse journal entry
+      tags:
+      - journal-entries
+  /v1/reports/account-ledger/{id}:
+    get:
+      description: Generate a ledger report for a specific account showing all transactions
+      parameters:
+      - description: Account ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Start date (YYYY-MM-DD format)
+        format: date
+        in: query
+        name: start_date
+        type: string
+      - description: End date (YYYY-MM-DD format)
+        format: date
+        in: query
+        name: end_date
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Account ledger report
+          schema:
+            $ref: '#/definitions/SuccessResponse'
+        "400":
+          description: Invalid account ID or date parameters
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Account not found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Generate account ledger
+      tags:
+      - reports
+  /v1/reports/balance-sheet:
+    get:
+      description: Generate a balance sheet as of a specified date
+      parameters:
+      - description: As-of date (YYYY-MM-DD format)
+        format: date
+        in: query
+        name: as_of_date
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Balance sheet report
+          schema:
+            allOf:
+            - $ref: '#/definitions/SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/BalanceSheetResponse'
+              type: object
+        "400":
+          description: Invalid date parameter
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Generate balance sheet
+      tags:
+      - reports
+  /v1/reports/income-statement:
+    get:
+      description: Generate an income statement (P&L) for a specified period
+      parameters:
+      - description: Month (1-12)
+        in: query
+        maximum: 12
+        minimum: 1
+        name: month
+        type: integer
+      - description: Year
+        in: query
+        maximum: 2100
+        minimum: 1900
+        name: year
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Income statement report
+          schema:
+            allOf:
+            - $ref: '#/definitions/SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/IncomeStatementResponse'
+              type: object
+        "400":
+          description: Invalid date parameters
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Generate income statement
+      tags:
+      - reports
+  /v1/reports/trial-balance:
+    get:
+      description: Generate a trial balance report showing all account balances
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Trial balance report
+          schema:
+            allOf:
+            - $ref: '#/definitions/SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/TrialBalanceResponse'
+              type: object
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Generate trial balance
+      tags:
+      - reports
+schemes:
+- http
+- https
+securityDefinitions:
+  ApiKeyAuth:
+    description: Enter the token with the `Bearer ` prefix, e.g. "Bearer abcde12345"
+    in: header
+    name: Authorization
+    type: apiKey
+    x-extension-openapi: ""
+    x-logo: '{"url": "https://example.com/logo.png", "altText": "Accounting API Logo"}'
+swagger: "2.0"
