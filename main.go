@@ -56,8 +56,8 @@ func main() {
 	// Initialize store
 	store := repo.NewStore(pool)
 
-	// Run migrations
-	if err := store.Migrate(ctx, "internal/repo/schema/000001_init.up.sql"); err != nil {
+	// Run all migrations in internal/repo/schema
+	if err := store.MigrateDir(ctx, "internal/repo/schema"); err != nil {
 		appLogger.WarnWithFields(ctx, "Migration warning", map[string]interface{}{
 			"error": err.Error(),
 			"note":  "This may be expected if migrations already exist",
@@ -68,9 +68,10 @@ func main() {
 	validator := validation.NewValidator()
 
 	// Initialize Services
-	accountSvc := service.NewAccountService(store, validator, appLogger)
-	ledgerSvc := service.NewLedgerService(store, validator, appLogger)
-	closingSvc := service.NewClosingService(store, ledgerSvc, appLogger)
+	auditSvc := service.NewAuditService(store, appLogger)
+	accountSvc := service.NewAccountService(store, validator, appLogger, auditSvc)
+	ledgerSvc := service.NewLedgerService(store, validator, appLogger, auditSvc)
+	closingSvc := service.NewClosingService(store, ledgerSvc, appLogger, auditSvc)
 	reporterSvc := service.NewReporterService(store, appLogger)
 
 	// Seed initial accounts (Generic)
@@ -100,7 +101,7 @@ func main() {
 
 	// API Routes
 	v1 := e.Group("/v1")
-	handler.NewAccountingHandler(v1, accountSvc, ledgerSvc, closingSvc, reporterSvc, validator, appLogger)
+	handler.NewAccountingHandler(v1, accountSvc, ledgerSvc, closingSvc, reporterSvc, validator, appLogger, auditSvc)
 
 	// Start Server with graceful shutdown
 	srv := &http.Server{
@@ -160,7 +161,7 @@ func seedAccounts(ctx context.Context, svc *service.AccountService) error {
 		{Code: "1100", Name: "Accounts Receivable", Type: domain.Asset},
 		{Code: "1200", Name: "Inventory", Type: domain.Asset},
 		{Code: "1500", Name: "Equipment", Type: domain.Asset},
-		{Code: "1600", Name: "Accumulated Depreciation - Equipment", Type: domain.Asset},
+		{Code: "1600", Name: "Accumulated Depreciation - Equipment", Type: domain.Asset, NormalBalance: domain.Credit},
 
 		// Liabilities
 		{Code: "2000", Name: "Accounts Payable", Type: domain.Liability},
@@ -170,7 +171,7 @@ func seedAccounts(ctx context.Context, svc *service.AccountService) error {
 		// Equity
 		{Code: "3000", Name: "Owner's Capital", Type: domain.Equity},
 		{Code: "3100", Name: "Retained Earnings", Type: domain.Equity},
-		{Code: "3200", Name: "Owner's Drawings", Type: domain.Equity},
+		{Code: "3200", Name: "Owner's Drawings", Type: domain.Equity, NormalBalance: domain.Debit},
 
 		// Revenue
 		{Code: "4000", Name: "Sales Revenue", Type: domain.Revenue},

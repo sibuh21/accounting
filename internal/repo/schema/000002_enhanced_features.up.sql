@@ -131,24 +131,34 @@ CREATE TABLE IF NOT EXISTS reconciliation_items (
 CREATE INDEX IF NOT EXISTS idx_reconciliations_account ON reconciliations(account_id, reconciliation_date);
 CREATE INDEX IF NOT EXISTS idx_reconciliation_items_reconciliation ON reconciliation_items(reconciliation_id);
 
--- Add constraints and checks
-ALTER TABLE accounts ADD CONSTRAINT chk_account_type 
-    CHECK (type IN ('Asset', 'Liability', 'Equity', 'Revenue', 'Expense'));
-
-ALTER TABLE accounts ADD CONSTRAINT chk_normal_balance 
-    CHECK (normal_balance IN ('debit', 'credit'));
-
-ALTER TABLE journal_entries ADD CONSTRAINT chk_entry_status 
-    CHECK (status IN ('draft', 'posted', 'reversed'));
-
-ALTER TABLE fiscal_periods ADD CONSTRAINT chk_period_type 
-    CHECK (type IN ('month', 'quarter', 'year'));
-
-ALTER TABLE fiscal_periods ADD CONSTRAINT chk_period_status 
-    CHECK (status IN ('open', 'closed', 'locked'));
-
-ALTER TABLE fiscal_periods ADD CONSTRAINT chk_period_dates 
-    CHECK (start_date < end_date);
+-- Add constraints and checks idempotently
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'chk_account_type') THEN
+        ALTER TABLE accounts ADD CONSTRAINT chk_account_type
+            CHECK (type IN ('Asset', 'Liability', 'Equity', 'Revenue', 'Expense'));
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'chk_normal_balance') THEN
+        ALTER TABLE accounts ADD CONSTRAINT chk_normal_balance
+            CHECK (normal_balance IN ('debit', 'credit'));
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'chk_entry_status') THEN
+        ALTER TABLE journal_entries ADD CONSTRAINT chk_entry_status
+            CHECK (status IN ('draft', 'posted', 'reversed'));
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'chk_period_type') THEN
+        ALTER TABLE fiscal_periods ADD CONSTRAINT chk_period_type
+            CHECK (type IN ('month', 'quarter', 'year'));
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'chk_period_status') THEN
+        ALTER TABLE fiscal_periods ADD CONSTRAINT chk_period_status
+            CHECK (status IN ('open', 'closed', 'locked'));
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'chk_period_dates') THEN
+        ALTER TABLE fiscal_periods ADD CONSTRAINT chk_period_dates
+            CHECK (start_date < end_date);
+    END IF;
+END $$;
 
 -- Add triggers for updated_at timestamps
 CREATE OR REPLACE FUNCTION update_updated_at_column()
@@ -159,10 +169,12 @@ BEGIN
 END;
 $$ language 'plpgsql';
 
+DROP TRIGGER IF EXISTS update_accounts_updated_at ON accounts;
 CREATE TRIGGER update_accounts_updated_at 
     BEFORE UPDATE ON accounts 
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
+DROP TRIGGER IF EXISTS update_journal_entries_updated_at ON journal_entries;
 CREATE TRIGGER update_journal_entries_updated_at 
     BEFORE UPDATE ON journal_entries 
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();

@@ -204,20 +204,20 @@ func (cli *AccountingCLI) viewTrialBalance() {
 	}
 
 	fmt.Printf("Generated: %s\n\n", time.Now().Format("2006-01-02 15:04:05"))
-	fmt.Printf("%-8s %-30s %15s\n", "Code", "Account Name", "Balance")
+	fmt.Printf("%-8s %-30s %14s %14s\n", "Code", "Account Name", "Debit", "Credit")
 	fmt.Println(strings.Repeat("-", 70))
 
 	accounts := tb["accounts"].([]map[string]interface{})
 	for _, acc := range accounts {
-		fmt.Printf("%-8s %-30s %15.2f\n",
+		fmt.Printf("%-8s %-30s %14.2f %14.2f\n",
 			acc["code"],
 			acc["name"],
-			acc["balance"])
+			acc["debit"],
+			acc["credit"])
 	}
 
 	fmt.Println(strings.Repeat("-", 70))
-	fmt.Printf("%-38s %15.2f\n", "Total Debits:", tb["total_debits"])
-	fmt.Printf("%-38s %15.2f\n", "Total Credits:", tb["total_credits"])
+	fmt.Printf("%-39s %14.2f %14.2f\n", "Totals:", tb["total_debits"], tb["total_credits"])
 	fmt.Println(strings.Repeat("=", 70))
 
 	if tb["is_balanced"].(bool) {
@@ -254,7 +254,7 @@ func (cli *AccountingCLI) viewIncomeStatement() {
 	}
 
 	startDate := time.Date(year, time.Month(month), 1, 0, 0, 0, 0, time.Local)
-	endDate := startDate.AddDate(0, 1, -1)
+	endDate := time.Date(year, time.Month(month)+1, 0, 23, 59, 59, 999999999, time.Local)
 
 	pnl, err := cli.reporterSvc.GenerateIncomeStatement(cli.ctx, startDate, endDate)
 	if err != nil {
@@ -313,10 +313,10 @@ func (cli *AccountingCLI) viewBalanceSheet() {
 	fmt.Print("📅 As of date (YYYY-MM-DD, default today): ")
 	dateInput := cli.getStringInput()
 
-	asOfDate := time.Now()
+	asOfDate := time.Date(time.Now().Year(), time.Now().Month(), time.Now().Day(), 23, 59, 59, 999999999, time.Local)
 	if dateInput != "" {
 		if parsed, err := time.Parse("2006-01-02", dateInput); err == nil {
-			asOfDate = parsed
+			asOfDate = time.Date(parsed.Year(), parsed.Month(), parsed.Day(), 23, 59, 59, 999999999, time.Local)
 		}
 	}
 
@@ -426,18 +426,20 @@ func (cli *AccountingCLI) reverseEntry() {
 		return
 	}
 
-	err := cli.ledgerSvc.ReverseEntry(cli.ctx, entryID, reason)
+	revEntry, err := cli.ledgerSvc.ReverseEntry(cli.ctx, entryID, reason)
 	if err != nil {
 		cli.handleError("Failed to reverse entry", err)
 		return
 	}
 
 	fmt.Printf("\n✅ Successfully reversed journal entry: %s\n", entryID)
+	fmt.Printf("📄 Reversing Entry ID: %s\n", revEntry.ID)
 	fmt.Printf("📝 Reason: %s\n", reason)
 
 	cli.logger.LogBusinessEvent(cli.ctx, "entry_reversed_cli", map[string]interface{}{
-		"original_entry_id": entryID,
-		"reason":            reason,
+		"original_entry_id":  entryID,
+		"reversing_entry_id": revEntry.ID,
+		"reason":             reason,
 	})
 }
 
@@ -448,10 +450,11 @@ func (cli *AccountingCLI) closeMonth() {
 	fmt.Print("📅 Enter month-end date (YYYY-MM-DD, default last day of current month): ")
 	dateInput := cli.getStringInput()
 
-	monthEnd := time.Now().AddDate(0, 0, -time.Now().Day()).AddDate(0, 1, -1) // Last day of current month
+	now := time.Now()
+	monthEnd := time.Date(now.Year(), now.Month()+1, 0, 23, 59, 59, 999999999, now.Location())
 	if dateInput != "" {
 		if parsed, err := time.Parse("2006-01-02", dateInput); err == nil {
-			monthEnd = parsed
+			monthEnd = time.Date(parsed.Year(), parsed.Month(), parsed.Day(), 23, 59, 59, 999999999, now.Location())
 		}
 	}
 
@@ -531,28 +534,58 @@ func (cli *AccountingCLI) viewAccountLedger() {
 
 	fmt.Print("📅 End date (YYYY-MM-DD, default today): ")
 	endInput := cli.getStringInput()
-	endDate := time.Now()
+	endDate := time.Date(time.Now().Year(), time.Now().Month(), time.Now().Day(), 23, 59, 59, 999999999, time.Local)
 	if endInput != "" {
 		if parsed, err := time.Parse("2006-01-02", endInput); err == nil {
-			endDate = parsed
+			endDate = time.Date(parsed.Year(), parsed.Month(), parsed.Day(), 23, 59, 59, 999999999, time.Local)
 		}
 	}
 
-	_, err = cli.ledgerSvc.GetAccountLedger(cli.ctx, accountID, startDate, endDate)
+	ledger, err := cli.ledgerSvc.GetAccountLedger(cli.ctx, accountID, startDate, endDate)
 	if err != nil {
 		cli.handleError("Failed to generate account ledger", err)
 		return
 	}
 
-	fmt.Printf("\n📖 LEDGER FOR: %s\n", accountName)
+	fmt.Printf("\n📖 LEDGER FOR: %s (%s)\n", accountName, ledger["account_code"])
 	fmt.Printf("📅 PERIOD: %s to %s\n",
 		startDate.Format("2006-01-02"),
 		endDate.Format("2006-01-02"))
-	fmt.Println(strings.Repeat("=", 60))
+	fmt.Printf("💰 OPENING BALANCE: $%.2f\n", ledger["opening_balance"])
+	fmt.Println(strings.Repeat("=", 95))
+	fmt.Printf("%-12s %-14s %-30s %11s %11s %12s\n", "Date", "Reference", "Description", "Debit", "Credit", "Balance")
+	fmt.Println(strings.Repeat("-", 95))
 
-	// Note: This is a placeholder since GetAccountLedger is not fully implemented
-	fmt.Println("📝 Account ledger feature is not yet fully implemented")
-	fmt.Println("💡 Use the API endpoint /v1/reports/account-ledger/{id} for detailed ledger")
+	txs := ledger["transactions"].([]map[string]interface{})
+	if len(txs) == 0 {
+		fmt.Println("  No posted transactions in this period.")
+	} else {
+		for _, tx := range txs {
+			desc := tx["description"].(string)
+			if len(desc) > 28 {
+				desc = desc[:25] + "..."
+			}
+			ref := tx["reference"].(string)
+			if len(ref) > 12 {
+				ref = ref[:12]
+			}
+			fmt.Printf("%-12s %-14s %-30s %11.2f %11.2f %12.2f\n",
+				tx["date"].(time.Time).Format("2006-01-02"),
+				ref,
+				desc,
+				tx["debit"],
+				tx["credit"],
+				tx["running_balance"])
+		}
+	}
+
+	fmt.Println(strings.Repeat("-", 95))
+	fmt.Printf("%-58s %11.2f %11.2f %12.2f\n",
+		"Totals / Closing Balance:",
+		ledger["total_debits"],
+		ledger["total_credits"],
+		ledger["closing_balance"])
+	fmt.Println(strings.Repeat("=", 95))
 }
 
 func (cli *AccountingCLI) showSystemStatus() {

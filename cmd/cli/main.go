@@ -53,8 +53,8 @@ func main() {
 
 	store := repo.NewStore(pool)
 
-	// Run Migrations
-	if err := store.Migrate(ctx, "internal/repo/schema/000001_init.up.sql"); err != nil {
+	// Run all migrations
+	if err := store.MigrateDir(ctx, "internal/repo/schema"); err != nil {
 		appLogger.WarnWithFields(ctx, "Migration warning", map[string]interface{}{
 			"error": err.Error(),
 		})
@@ -64,9 +64,10 @@ func main() {
 	validator := validation.NewValidator()
 
 	// Initialize Services with improved error handling
-	accountSvc := service.NewAccountService(store, validator, appLogger)
-	ledgerSvc := service.NewLedgerService(store, validator, appLogger)
-	closingSvc := service.NewClosingService(store, ledgerSvc, appLogger)
+	auditSvc := service.NewAuditService(store, appLogger)
+	accountSvc := service.NewAccountService(store, validator, appLogger, auditSvc)
+	ledgerSvc := service.NewLedgerService(store, validator, appLogger, auditSvc)
+	closingSvc := service.NewClosingService(store, ledgerSvc, appLogger, auditSvc)
 	reporterSvc := service.NewReporterService(store, appLogger)
 
 	cli := &AccountingCLI{
@@ -105,11 +106,12 @@ func (cli *AccountingCLI) seedAccounts() error {
 		{Code: "1100", Name: "Accounts Receivable", Type: domain.Asset, Description: "Customer receivables"},
 		{Code: "1200", Name: "Inventory", Type: domain.Asset, Description: "Inventory on hand"},
 		{Code: "1500", Name: "Equipment", Type: domain.Asset, Description: "Business equipment"},
+		{Code: "1600", Name: "Accumulated Depreciation - Equipment", Type: domain.Asset, NormalBalance: domain.Credit, Description: "Contra-asset depreciation"},
 		{Code: "2000", Name: "Accounts Payable", Type: domain.Liability, Description: "Vendor payables"},
 		{Code: "2100", Name: "Accrued Expenses", Type: domain.Liability, Description: "Accrued liabilities"},
 		{Code: "3000", Name: "Owner's Capital", Type: domain.Equity, Description: "Owner's investment"},
 		{Code: "3100", Name: "Retained Earnings", Type: domain.Equity, Description: "Accumulated earnings"},
-		{Code: "3200", Name: "Owner's Draw", Type: domain.Equity, Description: "Owner withdrawals"},
+		{Code: "3200", Name: "Owner's Draw", Type: domain.Equity, NormalBalance: domain.Debit, Description: "Owner withdrawals (contra-equity)"},
 		{Code: "4000", Name: "Sales Revenue", Type: domain.Revenue, Description: "Product/service sales"},
 		{Code: "4100", Name: "Service Revenue", Type: domain.Revenue, Description: "Service income"},
 		{Code: "5000", Name: "Cost of Goods Sold", Type: domain.Expense, Description: "Direct costs"},

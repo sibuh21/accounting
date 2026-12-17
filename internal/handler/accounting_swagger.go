@@ -319,13 +319,14 @@ func (h *AccountingHandlerSwagger) ReverseEntry(c echo.Context) error {
 		return errors.NewValidationError("reason", "reversal reason is required")
 	}
 
-	err := h.ledgerSvc.ReverseEntry(ctx, entryID, req.Reason)
+	reversingEntry, err := h.ledgerSvc.ReverseEntry(ctx, entryID, req.Reason)
 	if err != nil {
 		return err
 	}
 
 	return c.JSON(http.StatusOK, map[string]interface{}{
 		"success": true,
+		"data":    reversingEntry,
 		"message": "Journal entry reversed successfully",
 	})
 }
